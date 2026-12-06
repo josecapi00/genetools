@@ -2,6 +2,16 @@
 
 Usage:
     python check_linear.py <GENE output dir> [--save <figure dir>] [--windows 3] [--snapshots 6]
+
+The figure folder is relative to the working directory, so give each run its own
+when checking several, e.g. from the folder holding one run folder per scan value:
+
+```bash
+for run in */; do
+    python check_linear.py "$run" --save "${run}convergence_check"
+done
+grep -H -E "^ +gamma |f = omega" */convergence_check/mode_summary.txt
+```
 """
 
 import argparse
