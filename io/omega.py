@@ -34,7 +34,7 @@ def read_omega(folder, ext: str = "") -> dict | None:
     -------
     dict or None
         ``{"ky": ndarray, "gamma": ndarray, "omega": ndarray}`` or ``None`` when
-        the file is absent or empty.
+        the file is absent, empty, or holds only unconverged rows.
     """
     path = Path(folder) / f"omega{ext}"
     if not path.is_file():
@@ -42,8 +42,12 @@ def read_omega(folder, ext: str = "") -> dict | None:
     rows = []
     for line in path.read_text().splitlines():
         vals = _floats(line.strip())
-        if vals and len(vals) >= 3:
-            rows.append(vals[:3])
+        if not vals or len(vals) < 3:
+            continue
+        # A run stopped before its convergence monitor settled writes zeros
+        if vals[1] == 0.0 and vals[2] == 0.0:
+            continue
+        rows.append(vals[:3])
     if not rows:
         return None
     arr = np.asarray(rows, dtype=float)
